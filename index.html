@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uncle Ayub TikTok Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #000;
+      --accent: #E94560;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F9FAFB;
+      --bg-tertiary: #F3F4F6;
+      --text-primary: #111827;
+      --text-secondary: #6B7280;
+      --border: #E5E7EB;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --primary: #FFFFFF;
+        --accent: #FF6B7A;
+        --bg-primary: #0F172A;
+        --bg-secondary: #1E293B;
+        --bg-tertiary: #334155;
+        --text-primary: #F1F5F9;
+        --text-secondary: #CBD5E1;
+        --border: #475569;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      padding: 1.5rem 1rem;
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .app-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      letter-spacing: -1px;
+    }
+
+    .app-header p {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 1rem 2rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: var(--bg-primary);
+      z-index: 10;
+    }
+
+    .tab {
+      padding: 1rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      flex: 1;
+      text-align: center;
+    }
+
+    .tab:hover {
+      color: var(--text-primary);
+    }
+
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    textarea, input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-primary);
+      box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: 'DM Sans', inherit;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--bg-secondary);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: var(--bg-tertiary);
+    }
+
+    .upload-zone i {
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .upload-zone p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .preview-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .preview-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-tertiary);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .preview-item:hover {
+      transform: scale(1.05);
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-item.selected {
+      border: 3px solid var(--accent);
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background: rgba(0,0,0,0.6);
+      border: none;
+      color: white;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+
+    .remove-btn:hover {
+      background: rgba(0,0,0,0.8);
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+      cursor: pointer;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--text-primary);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn.primary:hover {
+      background: var(--text-primary);
+      opacity: 0.9;
+    }
+
+    .btn.tiktok {
+      background: #000;
+      color: white;
+      border-color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn.tiktok:hover {
+      opacity: 0.8;
+    }
+
+    .btn.success {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+    }
+
+    .btn.success:hover {
+      opacity: 0.9;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .lesson-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lesson-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+
+    .lesson-time {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .lesson-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .lesson-images {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .lesson-images img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+
+    .lesson-images img:hover {
+      opacity: 1;
+    }
+
+    .lesson-images img.selected {
+      border: 3px solid var(--accent);
+      opacity: 1;
+    }
+
+    .caption-section {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .caption-text {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+
+    .edit-textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-height: 100px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .edit-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233, 69, 96, 0.1);
+    }
+
+    .char-count {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-align: right;
+      margin-bottom: 0.5rem;
+    }
+
+    .char-count.warning {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .hashtags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .hashtag {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .hashtag:hover {
+      border-color: var(--accent);
+    }
+
+    .hashtag.selected {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .status-message {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-message.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid var(--success);
+    }
+
+    .status-message.info {
+      background: rgba(233, 69, 96, 0.1);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .status-message i {
+      font-size: 1.1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(233, 69, 96, 0.2);
+      border-radius: 50%;
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--success);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (max-width: 480px) {
+      .app-header h1 {
+        font-size: 1.5rem;
+      }
+
+      .container {
+        padding: 0 0.75rem 2rem;
+      }
+
+      textarea {
+        min-height: 100px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-header">
+    <h1>Uncle Ayub Studio</h1>
+    <p>Capture. Caption. Post. TikTok Ready.</p>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('capture')">
+        <i class="fas fa-pen-to-square"></i> Capture
+      </button>
+      <button class="tab" onclick="switchTab('library')">
+        <i class="fas fa-library"></i> Your Lessons
+      </button>
+    </div>
+
+    <!-- CAPTURE TAB -->
+    <div id="capture" class="tab-content active">
+      <div id="statusMessage"></div>
+
+      <div class="form-group">
+        <label>The Lesson (What did you learn today?)</label>
+        <textarea id="lessonText" placeholder="Share the insight, observation, or wisdom from today..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Add Images or Screenshots (Optional)</label>
+        <div class="upload-zone" onclick="document.getElementById('imageInput').click()">
+          <i class="fas fa-cloud-arrow-up"></i>
+          <p>Tap to add images</p>
+        </div>
+        <input type="file" id="imageInput" multiple accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+        <div class="preview-gallery" id="previewGallery"></div>
+      </div>
+
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="autoCaption" checked>
+          <label for="autoCaption" style="margin: 0;">Auto-generate caption & hashtags</label>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn primary" onclick="saveLesson()">
+          <i class="fas fa-check"></i> Save Lesson
+        </button>
+        <button class="btn" onclick="clearForm()">
+          <i class="fas fa-redo"></i> Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- LIBRARY TAB -->
+    <div id="library" class="tab-content">
+      <div id="lessonsList"></div>
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <i class="fas fa-inbox"></i>
+        <p>No lessons yet. Start capturing on the left.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lessons = JSON.parse(localStorage.getItem('lessons') || '[]');
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      document.querySelector(`button[onclick="switchTab('${tab}')"]`).classList.add('active');
+
+      if (tab === 'library') renderLibrary();
+    }
+
+    function showStatus(message, type = 'info') {
+      const status = document.getElementById('statusMessage');
+      const icon = type === 'success' ? 'fa-check-circle' : 'fa-info-circle';
+      status.innerHTML = `<div class="status-message ${type}"><i class="fas ${icon}"></i> ${message}</div>`;
+      if (type === 'success') setTimeout(() => status.innerHTML = '', 4000);
+    }
+
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      const gallery = document.getElementById('previewGallery');
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const item = document.createElement('div');
+          item.className = 'preview-item';
+          item.innerHTML = `
+            <img src="${e.target.result}" />
+            <button class="remove-btn" onclick="this.parentElement.remove()">
+              <i class="fas fa-times"></i>
+            </button>
+          `;
+          gallery.appendChild(item);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function generateCaptionAndHashtags() {
+      const lessonText = document.getElementById('lessonText').value;
+      if (!lessonText.trim()) return { caption: '', hashtags: [] };
+
+      try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 300,
+            system: `You are Uncle Ayub, a warm, mentoring voice from Singapore with 30+ years in transportation, manufacturing, and logistics. Create engaging TikTok content: workplace wisdom, career advice, life lessons. Tone: approachable, encouraging, grounded. Use conversational language, occasional Malay words, and Islamic expressions naturally (Alhamdulillah, insya-Allah).
+
+Your response must be ONLY valid JSON (no preamble, no markdown):
+{
+  "caption": "punchy TikTok caption (max 160 chars, no hashtags)",
+  "hashtags": ["hashtag1", "hashtag2", "hashtag3", "hashtag4", "hashtag5"]
+}
+
+Hashtags should be relevant to workplace culture, career growth, mentorship, Singapore context. Use lowercase, no # symbol in the JSON array.`,
+            messages: [
+              { role: 'user', content: `Create a TikTok caption and hashtags for this Uncle Ayub lesson:\n\n"${lessonText}"\n\nRespond ONLY with the JSON object.` }
+            ]
+          })
+        });
+
+        const data = await response.json();
+        const text = data.content[0].text || '{}';
+        const cleaned = text.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        return {
+          caption: parsed.caption || '',
+          hashtags: Array.isArray(parsed.hashtags) ? parsed.hashtags : []
+        };
+      } catch (error) {
+        console.error('Generation failed:', error);
+        return { caption: '', hashtags: [] };
+      }
+    }
+
+    async function saveLesson() {
+      const lessonText = document.getElementById('lessonText').value;
+      if (!lessonText.trim()) {
+        showStatus('Please write a lesson first', 'info');
+        return;
+      }
+
+      const images = Array.from(document.querySelectorAll('.preview-item img')).map(img => img.src);
+
+      let caption = '';
+      let hashtags = [];
+
+      if (document.getElementById('autoCaption').checked) {
+        showStatus('Generating caption & hashtags...');
+        const result = await generateCaptionAndHashtags();
+        caption = result.caption;
+        hashtags = result.hashtags;
+      }
+
+      const lesson = {
+        id: Date.now(),
+        text: lessonText,
+        images: images,
+        caption: caption,
+        hashtags: hashtags,
+        selectedHashtags: hashtags,
+        timestamp: new Date().toLocaleString(),
+        createdAt: new Date().getTime()
+      };
+
+      lessons.unshift(lesson);
+      localStorage.setItem('lessons', JSON.stringify(lessons));
+
+      showStatus('✓ Lesson saved! Head to "Your Lessons" to post to TikTok.', 'success');
+      clearForm();
+    }
+
+    function clearForm() {
+      document.getElementById('lessonText').value = '';
+      document.getElementById('previewGallery').innerHTML = '';
+      document.getElementById('imageInput').value = '';
+      document.getElementById('statusMessage').innerHTML = '';
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById('lessonsList');
+      const empty = document.getElementById('emptyState');
+
+      if (lessons.length === 0) {
+        list.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      list.innerHTML = lessons.map(lesson => {
+        const hashtags = lesson.selectedHashtags.map(h => '#' + h).join(' ');
+        const fullPost = lesson.caption + (hashtags ? ' ' + hashtags : '');
+        const charCount = fullPost.length;
+
+        return `
+          <div class="lesson-card">
+            <div class="lesson-header">
+              <span class="lesson-time">${lesson.timestamp}</span>
+              <button class="btn" style="padding: 0.5rem 0.75rem; font-size: 0.85rem; border: none; background: transparent; color: var(--text-secondary);" onclick="deleteLesson(${lesson.id})">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+
+            <div class="lesson-text">${lesson.text.replace(/\n/g, '<br>')}</div>
+
+            ${lesson.images.length > 0 ? `
+              <div class="lesson-images" id="images-${lesson.id}">
+                ${lesson.images.map((img, i) => `
+                  <img src="${img}" onclick="selectImage(${lesson.id}, ${i})" class="${lesson.selectedImageIndex === i ? 'selected' : ''}" title="Tap to select" />
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="caption-section">
+              <div class="section-label">Caption</div>
+              <textarea class="edit-textarea" id="caption-${lesson.id}" onchange="updateCaption(${lesson.id})" onkeyup="updateCharCount(${lesson.id})">${lesson.caption}</textarea>
+              <div class="char-count" id="count-${lesson.id}">${lesson.caption.length} / 160 chars</div>
+            </div>
+
+            ${lesson.hashtags.length > 0 ? `
+              <div class="caption-section">
+                <div class="section-label">Hashtags (tap to toggle)</div>
+                <div class="hashtags" id="hashtags-${lesson.id}">
+                  ${lesson.hashtags.map(tag => `
+                    <span class="hashtag ${lesson.selectedHashtags.includes(tag) ? 'selected' : ''}" onclick="toggleHashtag(${lesson.id}, '${tag}')">#${tag}</span>
+                  `).join('')}
+                </div>
+                <div class="char-count" id="total-${lesson.id}">Total: ${charCount} / 2,200 chars</div>
+              </div>
+            ` : ''}
+
+            <div class="button-group" style="margin-top: 1rem;">
+              <button class="btn tiktok" onclick="openTikTok(${lesson.id})">
+                <i class="fab fa-tiktok"></i> To TikTok
+              </button>
+              <button class="btn success" onclick="copyPost(${lesson.id})">
+                <i class="fas fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectImage(lessonId, imageIndex) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (lesson) {
+        lesson.selectedImageIndex = imageIndex;
+        localStorage.setItem('lessons', JSON.stringify(lessons));
+        document.querySelectorAll(`#images-${lessonId} img`).forEach((img, i) => {
+          img.classList.toggle('selected', i === imageIndex);
+        });
+      }
+    }
+
+    function updateCaption(lessonId) {
+      const textarea = document.getElementById(`caption-${lessonId}`);
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (lesson && textarea) {
+        lesson.caption = textarea.value;
+        localStorage.setItem('lessons', JSON.stringify(lessons));
+        updateCharCount(lessonId);
+      }
+    }
+
+    function updateCharCount(lessonId) {
+      const textarea = document.getElementById(`caption-${lessonId}`);
+      const countEl = document.getElementById(`count-${lessonId}`);
+      const totalEl = document.getElementById(`total-${lessonId}`);
+      const lesson = lessons.find(l => l.id === lessonId);
+
+      if (!textarea || !lesson) return;
+
+      const len = textarea.value.length;
+      if (countEl) {
+        countEl.textContent = `${len} / 160 chars`;
+        countEl.classList.toggle('warning', len > 160);
+      }
+
+      if (totalEl) {
+        const hashtags = lesson.selectedHashtags.map(h => '#' + h).join(' ');
+        const total = len + (hashtags ? hashtags.length + 1 : 0);
+        totalEl.textContent = `Total: ${total} / 2,200 chars`;
+        totalEl.classList.toggle('warning', total > 2200);
+      }
+    }
+
+    function toggleHashtag(lessonId, tag) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (lesson) {
+        if (lesson.selectedHashtags.includes(tag)) {
+          lesson.selectedHashtags = lesson.selectedHashtags.filter(t => t !== tag);
+        } else {
+          lesson.selectedHashtags.push(tag);
+        }
+        localStorage.setItem('lessons', JSON.stringify(lessons));
+        renderLibrary();
+      }
+    }
+
+    async function openTikTok(lessonId) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      const hashtags = lesson.selectedHashtags.map(h => '#' + h).join(' ');
+      const fullPost = lesson.caption + (hashtags ? ' ' + hashtags : '');
+
+      navigator.clipboard.writeText(fullPost);
+
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile) {
+        window.location.href = 'tiktok://';
+        setTimeout(() => window.location.href = 'https://www.tiktok.com/upload', 1500);
+      } else {
+        window.location.href = 'https://www.tiktok.com/upload';
+      }
+
+      showStatus('✓ Post copied to clipboard! Opening TikTok...', 'success');
+    }
+
+    function copyPost(lessonId) {
+      const lesson = lessons.find(l => l.id === lessonId);
+      if (!lesson) return;
+
+      const hashtags = lesson.selectedHashtags.map(h => '#' + h).join(' ');
+      const fullPost = lesson.caption + (hashtags ? ' ' + hashtags : '');
+
+      navigator.clipboard.writeText(fullPost);
+      showStatus('✓ Full post copied to clipboard!', 'success');
+    }
+
+    function deleteLesson(lessonId) {
+      if (confirm('Delete this lesson?')) {
+        lessons = lessons.filter(l => l.id !== lessonId);
+        localStorage.setItem('lessons', JSON.stringify(lessons));
+        renderLibrary();
+      }
+    }
+
+    renderLibrary();
+  </script>
+</body>
+</html>
